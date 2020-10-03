@@ -1,5 +1,3 @@
-# 补充：UNIX 提供的五种 I/O 模型
-
 一般一个输入操作通常包含以下两个阶段：
 
 
@@ -25,21 +23,18 @@ UNIX 下可用的 I/O 模型有以下 5 种：
 - 异步 I/O（POSIX 的 aio_ 系列函数）
 
 
-
-<a name="537bfb4a"></a>
 ### 1.1 阻塞式 I/O
 
 ![image.png](https://cdn.nlark.com/yuque/0/2020/png/572215/1601720490181-d1fdfbfc-c83a-4227-b84a-e6ab34070c6d.png#align=left&display=inline&height=323&margin=%5Bobject%20Object%5D&name=image.png&originHeight=646&originWidth=1184&size=216488&status=done&style=none&width=592)
 
-<a name="BCM1F"></a>
 
 ### 1.2 非阻塞式 I/O
 
 ![image.png](https://cdn.nlark.com/yuque/0/2020/png/572215/1601720508996-5ddbacac-a0dd-4f54-893b-018ea3ab958b.png#align=left&display=inline&height=319&margin=%5Bobject%20Object%5D&name=image.png&originHeight=638&originWidth=1168&size=298295&status=done&style=none&width=584)
 
 
-<a name="WLNer"></a>
 ### 1.3 I/O 多路复用
+
 ![image.png](https://cdn.nlark.com/yuque/0/2020/png/572215/1601720522652-591f690a-65f3-486d-86fe-be7bc029b793.png#align=left&display=inline&height=294&margin=%5Bobject%20Object%5D&name=image.png&originHeight=588&originWidth=1128&size=286725&status=done&style=none&width=564)
 
 通过调用 select/poll/epoll/pselect 实现，应用进程会不会阻塞在真正的 I/O 系统调用上，而是阻塞在这些 4 个系统调用上。
@@ -48,13 +43,13 @@ UNIX 下可用的 I/O 模型有以下 5 种：
 相较于阻塞式 I/O，使用 select 需要两个而非单个系统调用，它的优势在于可以用较少的资源，等待多个描述符就绪。
 
 
-<a name="K50UQ"></a>
 ### 1.4 信号驱动式 I/O
+
 ![image.png](https://cdn.nlark.com/yuque/0/2020/png/572215/1601720531330-d5b73e23-b657-4496-a8b9-aed8707820b7.png#align=left&display=inline&height=379&margin=%5Bobject%20Object%5D&name=image.png&originHeight=758&originWidth=1192&size=210454&status=done&style=none&width=596)
 
 
-<a name="T36SX"></a>
 ### 1.5 异步 I/O
+
 ![image.png](https://cdn.nlark.com/yuque/0/2020/png/572215/1601720542118-5ef50afa-66cc-46ae-b16a-732ec83f41de.png#align=left&display=inline&height=370&margin=%5Bobject%20Object%5D&name=image.png&originHeight=740&originWidth=1176&size=213414&status=done&style=none&width=588)
 
 
@@ -63,8 +58,7 @@ UNIX 下可用的 I/O 模型有以下 5 种：
 - 告知内核启动某个操作，并让内核在整个操作完成后再通知应用进程，这个完成包括了将数据从内核缓冲区复制到应用进程缓冲区的过程
 - 与信号驱动式 I/O 的区别在于，**信号驱动式 I/O** 是由内核通知我们 **何时可以启动一个 I/O 操作**，而异步 I/O 是由内核通知我们 **I/O 操作何时完成**
 
-**
-<a name="y2Bo9"></a>
+
 ### 1.6 同步 I/O、异步 I/O 对比
 
 
@@ -78,7 +72,7 @@ POSIX 定义如下：
 
 也就是说，上面 5 种模型中，只有第 5 种异步 I/O 是异步 I/O 模型，其他 4 种的都是同步 I/O 模型，因为它们在进行真正的 I/O 操作（recvfrom）时，会阻塞进程。
 
-<a name="1.7"></a>
+
 ### 1.7 关于 I/O 模型的比喻
 
 
@@ -126,7 +120,6 @@ JDK I/O 模式类比：
 
 
 
-<a name="PAoad"></a>
 ## 2. UNIX 如何支持 I/O 多路复用
 
 
@@ -146,11 +139,9 @@ JDK I/O 模式类比：
 
 
 
-<a name="zoYZd"></a>
 ### 2.1 `select` 函数
 
 
-<a name="IZrtO"></a>
 #### 2.1.1 函数定义
 ```c
 #include <sys/select.h>
@@ -170,7 +161,7 @@ int select(int maxfdp1,
 ```
 > **Tips：**将 readset、writeset、exceptset 三个参数都传 null，即可实现比 Unix 的 sleep 函数更精确的定时器（sleep 只能支持到秒，这个可以支持微秒）
 
-**
+
 select 函数返回后，它会通过返回的 int 值，告诉你在指定的 timeout 内，有没有描述符已经就绪了，如果这个值大于 0，说明有描述符已经准备好了，select 会通过修改 readset/writeset/exceptset 所指向的描述符集，来告诉我们哪些描述符准备好了。未就绪的描述符在描述符集中的对应位置在返回时会被请为 0，所以每次重新调用 select 时，要记得把描述符集中我们关心的位置置为 1。
 
 
@@ -184,7 +175,7 @@ maxfdp1 这个参数的意义其实蛮奇怪的，这么奇怪其实是出于效
 这是因为，在 select 函数中，readset、writeset、exceptset这三个描述符集的大小是固定的（一般是 1024），它们都有表示大量描述符的空间，对于大多数程序而言，需要监控的描述符数量不会很多，通过 maxfdp1，我们指定了从 maxfdp1 至 1024 的描述符都不需要复制，从而达到提高效率的目的。
 
 
-<a name="qq1Bd"></a>
+
 #### 2.1.3 select 函数的问题
 
 
@@ -194,12 +185,13 @@ select 函数一个最大的缺陷是：它能监控的描述符个数是存在�
 所以当需要监控的描述符集数量很大时，还是乖乖用 epoll 吧~
 
 
-<a name="LDrRU"></a>
+
 ### 2.2 `poll` 函数
 
 
-<a name="UoQUm"></a>
+
 #### 2.2.1 函数定义
+
 ```c
 #include <sys/poll.h>
 
@@ -221,22 +213,23 @@ struct polldf {
 ```
 
 
-<a name="jLguJ"></a>
+
 #### 2.2.2 poll 是如何解决最大描述符个数限制的？
 
 
 之前看有的文章说 poll 用的数据结构是链表，其实不是的，poll 是在调用的时候，让调用者自己指定描述符数组的大小，而不是系统默认设置为 1024。
 
 
-<a name="6DZaY"></a>
+
 ### 2.3 `epoll` 函数
 
 
 epoll，全名叫 eventpoll，是 select 和 poll 的增强版本。
 
 
-<a name="bR59c"></a>
+
 #### 2.3.1 系统函数定义
+
 ```c
 /**
  * 用来创建一个epoll描述符。 
@@ -287,7 +280,7 @@ typedef union epoll_data
 ```
 
 
-<a name="PxrfC"></a>
+
 #### 2.3.2 epoll 工作原理
 
 
@@ -297,7 +290,7 @@ typedef union epoll_data
 
 
 
-<a name="800629ad"></a>
+
 #### 2.3.3 epoll 和 select 的区别
 
 
